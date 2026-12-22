@@ -4,10 +4,8 @@
 // Analytics behind a consent banner: gtag.js is only fetched after the visitor accepts.
 import Default from '@astrojs/starlight/components/Head.astro';
 
-// The GA4 measurement ID. While it is this placeholder there is no analytics, no consent banner
-// and no "Cookie settings" link.
-const PLACEHOLDER = 'G-XXXXXXXXXX';
-const GA_ID: string = PLACEHOLDER;
+// The GA4 measurement ID.
+const GA_ID = 'G-8SH0E8VP1M';
 
 const site = Astro.site!.href;
 const route = Astro.locals.starlightRoute;
@@ -59,7 +57,7 @@ const ld = home
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={alt} />
 <script type="application/ld+json" set:html={JSON.stringify(ld)} />
-{GA_ID !== PLACEHOLDER && <script is:inline define:vars={{ id: GA_ID }}>
+<script is:inline define:vars={{ id: GA_ID }}>
   (() => {
     const key = 'lokxy-consent';
     window.dataLayer = window.dataLayer || [];
@@ -122,7 +120,7 @@ const ld = home
       (document.querySelector('footer') || document.body).appendChild(link);
     });
   })();
-</script>}
+</script>
 <style is:global>
   #consent {
     position: fixed; inset: auto 1rem 1rem auto; z-index: 100; max-width: 26rem;
