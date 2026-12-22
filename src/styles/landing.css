@@ -1,0 +1,72 @@
+/* The landing page (src/pages/index.astro). Colours and radii are the tokens in src/theme.css. */
+
+/* Full width inside Starlight's splash page, without its title panel: the hero has the H1. */
+main:has(.lp) .content-panel { padding: 0; border-top: 0; }
+main:has(.lp) .content-panel:not(:has(.lp)) { display: none; }
+main:has(.lp) .sl-container { max-width: none; }
+main:has(.lp) { padding-bottom: 0; }
+main:has(.lp) footer:not(:has(.consent-settings)) { display: none; } /* empty unless analytics is on */
+.lp { color: var(--lx-ink); line-height: 1.6; }
+.lp *, .lp *::before { box-sizing: border-box; }
+.lp a:not(.lp-btn, .lp-card) { color: var(--lx-magenta); text-underline-offset: 0.15em; }
+
+.lp-wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+.lp-section { padding: 4.5rem 0; }
+.lp-section--alt { background: var(--lx-surface); border-block: 1px solid var(--lx-border); }
+.lp h1 { margin: 0 0 1.25rem; font-size: clamp(2.125rem, 5.5vw, 3.25rem); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.lp h2 { margin: 0 0 0.75rem; font-size: clamp(1.625rem, 3.5vw, 2rem); line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.lp h3 { margin: 0 0 0.5rem; font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
+.lp-sub { margin: 0 0 1.75rem; max-width: 44rem; color: var(--lx-ink-muted); font-size: 1.0625rem; }
+.lp-sub code, .lp-faq code { padding: 0.1em 0.35em; border: 1px solid var(--lx-border); border-radius: var(--lx-radius-sm); font-size: 0.875em; }
+
+/* Two columns that stack on a narrow screen. */
+.lp-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; align-items: center; }
+
+.lp-hero { padding: 5rem 0; }
+.lp-eyebrow { margin: 0 0 1rem; color: var(--lx-ink-muted); font-size: 0.875rem; font-weight: 600; }
+.lp-lede { margin: 0 0 2rem; max-width: 36rem; color: var(--lx-ink-muted); font-size: 1.1875rem; }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.lp-btn { display: inline-block; padding: 0.65rem 1.25rem; border: 1px solid var(--lx-ink-muted); border-radius: var(--lx-radius-md); color: var(--lx-ink); font-weight: 600; text-decoration: none; }
+.lp-btn:hover { border-color: var(--lx-magenta); color: var(--lx-magenta); }
+.lp-btn--primary { background: var(--lx-magenta); border-color: var(--lx-magenta); color: var(--lx-on-magenta); }
+.lp-btn--primary:hover { background: var(--lx-ink); border-color: var(--lx-ink); color: var(--lx-bg); }
+.lp-install { margin-top: 1.75rem; max-width: 28rem; }
+.lp-install .copy button { opacity: 0.8 !important; } /* Starlight shows it on hover only */
+.lp-note { margin: 0.75rem 0 0; color: var(--lx-ink-muted); font-size: 0.9375rem; }
+
+/* The backends, Lokxy, Grafana picture: on the tile ground in both themes, like the social card. */
+.lp-figure { margin: 0; padding: 1rem; background: var(--lx-tile); border: 1px solid #1e293b; border-radius: var(--lx-radius-lg); }
+.lp-figure svg { display: block; width: 100%; height: auto; }
+.lp-figure .box { fill: #111a2e; stroke: #334155; }
+.lp-figure .wire { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-linecap: round; }
+.lp-figure .wire .out { stroke: #e879f9; }
+.lp-figure text { fill: #f1f5f9; font: 400 16px var(--sl-font-mono); text-anchor: middle; }
+.lp-figure .caption { fill: #94a3b8; }
+
+ol.lp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin: 0; padding: 0; list-style: none; }
+.lp-steps li { position: relative; display: flex; flex-direction: column; margin: 0; padding: 1.5rem; background: var(--lx-bg); border: 1px solid var(--lx-border); border-radius: var(--lx-radius-md); }
+.lp-steps li + li::before { content: '\2192'; position: absolute; top: 50%; left: -1.25rem; translate: -50% -50%; color: var(--lx-magenta); font-size: 1.25rem; line-height: 1; }
+.lp-steps h3 span { margin-inline-end: 0.35rem; color: var(--lx-ink-muted); font-family: var(--sl-font-mono); font-weight: 400; }
+.lp-steps p { margin: 0 0 1rem; color: var(--lx-ink-muted); }
+.lp-mini { margin-top: auto; padding: 0.75rem; background: var(--lx-tile); border-radius: var(--lx-radius-sm); }
+.lp-mini code { display: block; color: #f1f5f9; font-size: 0.8125rem; line-height: 1.7; overflow-wrap: anywhere; }
+
+.lp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-top: 1.75rem; }
+.lp-card { display: block; padding: 1.25rem 1.5rem; border: 1px solid var(--lx-border); border-radius: var(--lx-radius-md); color: var(--lx-ink); text-decoration: none; }
+.lp-card:hover { border-color: var(--lx-magenta); }
+.lp-card p { margin: 0; color: var(--lx-ink-muted); }
+
+.lp-faq details { max-width: 50rem; border-bottom: 1px solid var(--lx-border); }
+.lp-faq summary { padding: 1rem 0; font-weight: 600; cursor: pointer; }
+.lp-faq details p { margin: 0 0 1.25rem; color: var(--lx-ink-muted); }
+
+.lp-final { text-align: center; border-bottom: 0; }
+.lp-final .lp-sub { margin-inline: auto; }
+.lp-final .lp-cta { justify-content: center; }
+
+@media (max-width: 56rem) {
+  .lp-split { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  ol.lp-steps { grid-template-columns: minmax(0, 1fr); }
+  .lp-steps li + li::before { content: '\2193'; top: -1.25rem; left: 50%; }
+  .lp-section { padding: 3rem 0; }
+}

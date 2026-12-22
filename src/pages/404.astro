@@ -1,0 +1,25 @@
+---
+// The site's 404 page (Starlight's own route is disabled in astro.config.mjs): it lives here,
+// not in the docs, which are synced from lokxy.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const description = 'This page does not exist on lokxy.io. Start from Getting started, the install options or the search.';
+---
+<StarlightPage
+  frontmatter={{
+    title: 'Page not found',
+    description,
+    template: 'splash',
+    editUrl: false,
+    pagefind: false,
+    hero: {
+      title: 'Page not found',
+      tagline: 'The page moved or never existed. Try the search, or start from one of these.',
+      actions: [
+        { text: 'Getting started', link: '/getting-started/', icon: 'right-arrow' },
+        { text: 'Install', link: '/install/', variant: 'secondary' },
+      ],
+    },
+  }}
+  hasSidebar={false}
+/>

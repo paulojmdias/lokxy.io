@@ -1,0 +1,42 @@
+/* The Lokxy design system's tokens, and Starlight's variables set from them. */
+:root {
+  --lx-bg: #0b1220; --lx-surface: #111a2e; --lx-border: #1e293b;
+  --lx-ink: #f1f5f9; --lx-ink-muted: #94a3b8;
+  --lx-magenta: #e879f9; --lx-magenta-tint: #3b0a45;
+  --lx-on-magenta: #0b1220; /* white on this magenta is only 2.5:1 */
+  --lx-tile: #0b1220;
+  --lx-radius-sm: 6px; --lx-radius-md: 12px; --lx-radius-lg: 16px;
+  --lx-display: 'Space Grotesk', system-ui, sans-serif;
+
+  --sl-font: 'Inter', system-ui, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sl-shadow-sm: none; --sl-shadow-md: none; --sl-shadow-lg: none;
+
+  --sl-color-accent-low: var(--lx-magenta-tint); --sl-color-accent: var(--lx-magenta); --sl-color-accent-high: var(--lx-magenta);
+  --sl-color-text-accent: var(--lx-magenta); --sl-color-text-invert: var(--lx-on-magenta);
+  --sl-color-white: var(--lx-ink); --sl-color-black: var(--lx-bg);
+  --sl-color-gray-1: #e2e8f0; --sl-color-gray-2: #cbd5e1; --sl-color-gray-3: var(--lx-ink-muted);
+  --sl-color-gray-4: #64748b; --sl-color-gray-5: #334155; --sl-color-gray-6: var(--lx-surface);
+  --sl-color-bg-nav: var(--lx-bg); --sl-color-bg-sidebar: var(--lx-bg); --sl-color-bg-inline-code: var(--lx-surface);
+  --sl-color-hairline: var(--lx-border); --sl-color-hairline-light: var(--lx-border); --sl-color-hairline-shade: var(--lx-border);
+}
+:root[data-theme='light'] {
+  --lx-bg: #ffffff; --lx-surface: #f8fafc; --lx-border: #e2e8f0;
+  --lx-ink: #0e1726; --lx-ink-muted: #475569;
+  --lx-magenta: #a21caf; --lx-magenta-tint: #fae8ff;
+  --lx-on-magenta: #ffffff;
+
+  --sl-color-gray-1: #1e293b; --sl-color-gray-2: #334155; --sl-color-gray-3: var(--lx-ink-muted);
+  --sl-color-gray-4: #64748b; --sl-color-gray-5: #cbd5e1; --sl-color-gray-6: #e2e8f0; --sl-color-gray-7: var(--lx-surface);
+}
+/* Ligatures would draw `|=` and `--config` as other symbols. */
+code, pre, kbd { font-variant-ligatures: none; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--lx-display); letter-spacing: -0.01em; }
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) { border: 1px solid var(--lx-border); border-radius: var(--lx-radius-sm); }
+.sl-markdown-content blockquote { border-inline-start: 3px solid var(--lx-magenta); background: var(--lx-surface); padding: 0.75rem 1rem; border-radius: 0 var(--lx-radius-sm) var(--lx-radius-sm) 0; }
+.sl-link-button { border-radius: var(--lx-radius-md) !important; }
+.site-title img { height: 2rem; }
+.sidebar-content a[aria-current='page'], .sidebar-content a[aria-current='page']:is(:hover, :focus) { background: var(--lx-magenta-tint); color: var(--lx-magenta); }
+.social-icons a { color: var(--lx-ink-muted); }
+.social-icons a:hover { color: var(--lx-magenta); }
+:focus-visible { outline: 2px solid var(--lx-magenta); outline-offset: 2px; }

@@ -1,0 +1,173 @@
+---
+// The home page. Its search title and description are docs/index.md's front matter, in the lokxy
+// repository; scripts/sync-docs.mjs checks their length.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Code } from '@astrojs/starlight/components';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import '../styles/landing.css';
+
+// The lokxy checkout, as in scripts/sync-docs.mjs.
+const index = readFileSync(resolve(process.env.LOKXY_DIR ?? 'lokxy', 'docs/index.md'), 'utf8');
+const field = (key: string) => index.match(new RegExp(`^${key}: "(.*)"$`, 'm'))![1];
+const title = field('title');
+const description = field('description');
+
+const config = `server_groups:
+  - name: loki-eu
+    url: https://loki-eu.example.com
+    timeout: 30
+    headers:
+      X-Scope-OrgID: team-a
+
+  - name: loki-us
+    url: https://loki-us.example.com
+    timeout: 30
+    headers:
+      X-Scope-OrgID: team-b
+    downgrade_error: true
+
+logging:
+  level: info
+  format: json
+`;
+
+const features = [
+  ['/overview/#how-results-are-merged', 'Fan-out and merge', 'Every query goes to all your backends at once. Logs, metrics, labels, series and volumes come back as one response.'],
+  ['/partial-results/', 'Partial results', 'Decide per backend whether a failure stops the query, becomes a warning or is ignored.'],
+  ['/reloading/', 'Hot reload', 'Change the backends without a restart: over HTTP, with a SIGHUP or by watching the file. Requires v0.10.0 or newer.'],
+  ['/configuration/#headers-and-tenants', 'Headers, tenants and TLS', 'Each backend has its own tenant ID, credentials, timeout, CA and client certificate.'],
+  ['/api/#live-tail', 'Live tail', 'Follow the logs of all your backends over one WebSocket. Requires v0.10.0 or newer.'],
+  ['/metrics/', 'Metrics and tracing', 'Prometheus metrics for each backend, and OpenTelemetry traces that show which one was slow.'],
+  ['/helm/', 'Helm chart', 'Run it on Kubernetes with two replicas, a disruption budget, and optional autoscaling and ingress.'],
+];
+---
+<StarlightPage frontmatter={{ title, description, template: 'splash', pagefind: false, head: [{ tag: 'title', content: title }] }} hasSidebar={false}>
+<div class="lp not-content">
+<section class="lp-section lp-hero">
+  <div class="lp-wrap lp-split">
+    <div>
+      <p class="lp-eyebrow">Open source &middot; GPLv3</p>
+      <h1>Query many Loki backends through one endpoint</h1>
+      <p class="lp-lede">
+        Lokxy is a proxy for Loki. It sends each query to all your Loki instances, merges the
+        results, and gives Grafana a single data source.
+      </p>
+      <div class="lp-cta">
+        <a class="lp-btn lp-btn--primary" href="/getting-started/">Get started</a>
+        <a class="lp-btn" href="https://github.com/paulojmdias/lokxy">View on GitHub</a>
+      </div>
+      <div class="lp-install"><Code code="docker pull lokxy/lokxy:latest" lang="sh" frame="none" /></div>
+      <p class="lp-note">Also as a binary, a Helm chart or from source: <a href="/install/">all install options</a>.</p>
+    </div>
+    <figure class="lp-figure">
+      <svg viewBox="0 0 440 300" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Three Loki backends, loki-eu, loki-us and loki-dev, pass through Lokxy to Grafana</title>
+        <g class="wire">
+          <path d="M132 58C160 58 138 141 166 141" /><path d="M132 150H166" /><path d="M132 242C160 242 138 159 166 159" />
+          <path class="out" d="M274 150H306" /><path class="out" d="M299 143l8 7-8 7" />
+        </g>
+        <g class="box">
+          <rect x="12" y="32" width="120" height="52" rx="12" /><rect x="12" y="124" width="120" height="52" rx="12" /><rect x="12" y="216" width="120" height="52" rx="12" />
+          <rect x="314" y="124" width="114" height="52" rx="12" />
+        </g>
+        <image href="/assets/brand/lokxy-icon-dark.svg" x="180" y="110" width="80" height="80" />
+        <g class="name">
+          <text x="72" y="63">loki-eu</text><text x="72" y="155">loki-us</text><text x="72" y="247">loki-dev</text>
+          <text x="371" y="155">Grafana</text>
+        </g>
+        <text class="caption" x="220" y="214">lokxy :3100</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<section class="lp-section lp-section--alt">
+  <div class="lp-wrap">
+    <h2>How it works</h2>
+    <p class="lp-sub">Lokxy speaks the Loki HTTP API on both sides. Your Loki instances do not change, and Lokxy stores no logs.</p>
+    <ol class="lp-steps">
+      <li>
+        <h3><span>1</span> One query comes in</h3>
+        <p>Grafana, or any Loki client, queries Lokxy like a single Loki.</p>
+        <div class="lp-mini"><code>GET /loki/api/v1/query_range</code><code>&#123;app="checkout"&#125; |= "error"</code></div>
+      </li>
+      <li>
+        <h3><span>2</span> Every backend gets it</h3>
+        <p>Lokxy sends it to all of them at the same time, each with its own headers.</p>
+        <div class="lp-mini"><code>loki-eu &nbsp;X-Scope-OrgID: team-a</code><code>loki-us &nbsp;X-Scope-OrgID: team-b</code></div>
+      </li>
+      <li>
+        <h3><span>3</span> One response goes back</h3>
+        <p>The results are merged into a normal Loki response.</p>
+        <div class="lp-mini"><code>&#123;cluster="eu"&#125; payment error</code><code>&#123;cluster="us"&#125; payment error</code></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="lp-section">
+  <div class="lp-wrap">
+    <h2>What it does</h2>
+    <div class="lp-grid">
+      {features.map(([href, name, text]) => <a class="lp-card" href={href}><h3>{name}</h3><p>{text}</p></a>)}
+    </div>
+  </div>
+</section>
+
+<section class="lp-section lp-section--alt">
+  <div class="lp-wrap lp-split">
+    <div>
+      <h2>One file to configure</h2>
+      <p class="lp-sub">
+        List your Loki instances and start Lokxy. Here <code>loki-eu</code> is required, while a
+        failure of <code>loki-us</code> only adds a warning to the result.
+      </p>
+      <a class="lp-btn" href="/configuration/">All the options</a>
+    </div>
+    <Code code={config} lang="yaml" title="config.yaml" />
+  </div>
+</section>
+
+<section class="lp-section">
+  <div class="lp-wrap lp-faq">
+    <h2>Questions</h2>
+    <details>
+      <summary>How do I query multiple Loki clusters at once?</summary>
+      <p>List each cluster under <code>server_groups</code> in the Lokxy configuration, then send your queries to Lokxy. It queries all the clusters and returns one merged response. <a href="/getting-started/">Getting started</a> does it with two.</p>
+    </details>
+    <details>
+      <summary>Does Lokxy work with Grafana?</summary>
+      <p>Yes. Add it as a Loki data source, with the URL of Lokxy. No plugin is needed. See <a href="/api/#grafana-data-source">the data source setup</a>.</p>
+    </details>
+    <details>
+      <summary>What happens when a Loki backend is down?</summary>
+      <p>By default the query fails, so you never mistake an incomplete result for a full one. Set <code>downgrade_error</code> on a backend to get the other results with a warning, or <code>ignore_error</code> to get them without one. See <a href="/partial-results/">partial results</a>.</p>
+    </details>
+    <details>
+      <summary>Is Lokxy a Promxy for Loki?</summary>
+      <p>That is the idea. <a href="https://github.com/jacksontj/promxy">Promxy</a> puts many Prometheus servers behind one endpoint, and Lokxy does the same for logs. It is a separate project with its own code.</p>
+    </details>
+    <details>
+      <summary>Are metric queries added up across backends?</summary>
+      <p>Range queries are: series with the same labels are summed. Instant queries are not: one backend's value is kept. A label that differs per backend avoids the overlap. See <a href="/overview/#how-results-are-merged">how results are merged</a>.</p>
+    </details>
+    <details>
+      <summary>Do I send logs through Lokxy?</summary>
+      <p>No. Lokxy is for queries. Keep sending logs straight to each Loki.</p>
+    </details>
+  </div>
+</section>
+
+<section class="lp-section lp-section--alt lp-final">
+  <div class="lp-wrap">
+    <h2>Put your Loki instances behind one endpoint</h2>
+    <p class="lp-sub">The demo starts two Loki instances, Lokxy and Grafana with Docker Compose.</p>
+    <div class="lp-cta">
+      <a class="lp-btn lp-btn--primary" href="/getting-started/#try-the-demo">Try the demo</a>
+      <a class="lp-btn" href="/overview/">Read the docs</a>
+    </div>
+  </div>
+</section>
+</div>
+</StarlightPage>
