@@ -1,0 +1,143 @@
+---
+// Starlight's head plus what it does not write: the link preview image and structured data
+// (SoftwareApplication on the home page, TechArticle and breadcrumbs on a docs page), and Google
+// Analytics behind a consent banner: gtag.js is only fetched after the visitor accepts.
+import Default from '@astrojs/starlight/components/Head.astro';
+
+// The GA4 measurement ID.
+const GA_ID = 'G-8SH0E8VP1M';
+
+const site = Astro.site!.href;
+const route = Astro.locals.starlightRoute;
+const home = Astro.url.pathname === '/';
+const url = new URL(Astro.url.pathname, site).href;
+const title = route.head.find((h) => h.tag === 'title')?.content ?? route.entry.data.title;
+const description = route.entry.data.description ?? '';
+const image = `${site}assets/og.png`;
+const alt = 'Lokxy: many log backends, one queryable endpoint';
+const ld = home
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: 'Lokxy', inLanguage: 'en', description },
+        {
+          '@type': 'SoftwareApplication', '@id': `${site}#software`, name: 'Lokxy', url: site, description,
+          applicationCategory: 'DeveloperApplication', applicationSubCategory: 'Observability',
+          operatingSystem: 'Linux, macOS, Windows', license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+          isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          codeRepository: 'https://github.com/paulojmdias/lokxy', downloadUrl: 'https://github.com/paulojmdias/lokxy/releases',
+          image, keywords: 'Loki, log aggregation, proxy, multiple Loki clusters, Grafana data source, Promxy, observability',
+        },
+      ],
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'TechArticle', headline: title, description, url, inLanguage: 'en', image,
+          ...(route.lastUpdated ? { dateModified: route.lastUpdated.toISOString() } : {}),
+          about: { '@id': `${site}#software` }, isPartOf: { '@id': `${site}#website` },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Lokxy', item: site },
+            { '@type': 'ListItem', position: 2, name: route.entry.data.title, item: url },
+          ],
+        },
+      ],
+    };
+---
+<Default />
+<meta property="og:type" content={home ? 'website' : 'article'} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={alt} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={alt} />
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<script is:inline define:vars={{ id: GA_ID }}>
+  (() => {
+    const key = 'lokxy-consent';
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    window.gtag = gtag;
+    // Consent mode v2: everything denied until the visitor chooses; no ads storage ever.
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+    const get = () => { try { return localStorage.getItem(key); } catch { return null; } };
+    const set = (v) => { try { localStorage.setItem(key, v); } catch {} };
+    let loaded = false;
+    const load = () => {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      if (loaded) return;
+      loaded = true;
+      gtag('js', new Date());
+      gtag('config', id);
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(s);
+    };
+    const forget = () => {
+      gtag('consent', 'update', { analytics_storage: 'denied' });
+      for (const c of document.cookie.split(';')) {
+        const name = c.split('=')[0].trim();
+        if (!name.startsWith('_ga')) continue;
+        for (const domain of ['', '; domain=' + location.hostname, '; domain=.' + location.hostname.replace(/^www\./, '')]) {
+          document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + domain;
+        }
+      }
+    };
+    if (get() === 'granted') load();
+
+    const banner = () => {
+      if (document.getElementById('consent')) return;
+      const el = document.createElement('div');
+      el.id = 'consent';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-label', 'Cookie consent');
+      el.innerHTML =
+        '<p>lokxy.io uses Google Analytics cookies to count visits and see which pages help. ' +
+        'Nothing is set until you accept, and you can change your mind from the footer.</p>' +
+        '<div><button type="button" data-v="denied">Reject</button><button type="button" data-v="granted">Accept</button></div>';
+      el.addEventListener('click', (e) => {
+        const v = e.target.closest('button')?.dataset.v;
+        if (!v) return;
+        set(v);
+        v === 'granted' ? load() : forget();
+        el.remove();
+      });
+      document.body.appendChild(el);
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!get()) banner();
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'consent-settings';
+      link.textContent = 'Cookie settings';
+      link.addEventListener('click', banner);
+      (document.querySelector('footer') || document.body).appendChild(link);
+    });
+  })();
+</script>
+<style is:global>
+  #consent {
+    position: fixed; inset: auto 1rem 1rem auto; z-index: 100; max-width: 26rem;
+    padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: var(--lx-radius-lg);
+    background: var(--sl-color-bg-nav); color: var(--sl-color-text);
+    font-size: var(--sl-text-sm);
+  }
+  #consent p { margin: 0 0 0.75rem; }
+  #consent div { display: flex; gap: 0.5rem; justify-content: flex-end; }
+  #consent button {
+    padding: 0.4rem 0.9rem; border-radius: var(--lx-radius-md); border: 1px solid var(--sl-color-gray-4);
+    background: transparent; color: var(--sl-color-text); cursor: pointer; font: inherit;
+  }
+  #consent button[data-v='granted'] { background: var(--lx-magenta); border-color: var(--lx-magenta); color: var(--lx-on-magenta); }
+  @media (max-width: 30rem) { #consent { inset: auto 0.5rem 0.5rem 0.5rem; max-width: none; } }
+  .consent-settings {
+    display: block; margin: 1rem auto 0; padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--sl-color-gray-3); font: inherit; font-size: var(--sl-text-xs); text-decoration: underline;
+  }
+</style>
